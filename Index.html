@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --red:#9b1c1f; --dark:#6f1014; --gold:#f2b632; --cream:#fdf6e9; --ink:#2b1d16; --soft:#8a7566; --edge:#ecdcc0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--cream); color: var(--ink); }
+  header { background: linear-gradient(135deg, var(--red), var(--dark)); color: #fff; padding: 16px 16px 46px; border-bottom: 4px solid var(--gold); }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: 4px; color: var(--gold); }
+  header p { margin: 2px 0 0; font-size: 13px; letter-spacing: 1px; opacity: .9; }
+  #today { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 20px; }
+  main { max-width: 520px; margin: -32px auto 0; padding: 0 12px 20px; }
+  .card { background: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(111,16,20,.09); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--soft); margin: 11px 0 4px; }
+  .card > label:first-child { margin-top: 0; }
+  input { width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid var(--edge); border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus { outline: none; border-color: var(--red); }
+  input[readonly] { background: #faf3e4; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; min-width: 0; }
+  .stepper { display: flex; gap: 6px; }
+  .stepper input { text-align: center; min-width: 0; }
+  .stepper button { width: 42px; flex: none; margin: 0; padding: 0; background: #f7e7c4; color: var(--dark); font-size: 22px; }
+  #dropdown { display: none; border: 1.5px solid var(--edge); border-radius: 10px; max-height: 300px; overflow-y: auto; margin-top: 4px; }
+  #dropdown div { padding: 12px; border-bottom: 1px solid var(--edge); font-size: 14px; }
+  #dropdown div:active { background: #faf3e4; }
+  button { width: 100%; padding: 14px; font-size: 17px; font-weight: 700; border: 0; border-radius: 11px; margin-top: 14px; color: #fff; background: var(--red); }
+  button:disabled { opacity: .45; }
+  #submitBtn { background: #1f7a46; }
+  .line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--edge); }
+  .line .info { flex: 1; min-width: 0; font-size: 14px; }
+  .line small { color: var(--soft); display: block; margin-top: 2px; }
+  .line button { width: auto; margin: 0; padding: 6px 11px; background: #fbe9e7; color: var(--red); }
+  #list { color: var(--soft); }
+  .line { color: var(--ink); }
+  .total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin-top: 12px; color: var(--dark); }
+  #msg { display: none; position: fixed; left: 12px; right: 12px; bottom: 14px; padding: 14px; border-radius: 10px; color: #fff; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>SATMOLA</h1>
+    <p>DAILY_SALES</p>
+    <div id="today">Loading...</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <label for="name">Item Name</label>
+    <input id="name" placeholder="Search, e.g. gulab 500" autocomplete="off">
+    <div id="dropdown"></div>
+    <div class="row">
+      <div><label for="head">Item Head</label><input id="head" readonly></div>
+      <div><label for="mrp">MRP</label><input id="mrp" readonly></div>
+    </div>
+    <div class="row">
+      <div><label for="qty">Qty</label><div class="stepper"><button id="minus" type="button">−</button><input id="qty" type="number" inputmode="numeric" min="1"><button id="plus" type="button">+</button></div></div>
+      <div><label for="amount">Amount (Total Sale)</label><input id="amount" type="number" inputmode="decimal" min="0"></div>
+    </div>
+    <button id="addBtn" type="button">+ Add Item</button>
+  </div>
+
+  <div class="card">
+    <div id="list"></div>
+    <div class="total"><span>Bill Total</span><span id="total">₹0</span></div>
+    <button id="submitBtn" type="button" disabled>Submit Sale</button>
+  </div>
+</main>
+<div id="msg"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let items = [], cart = [], selected = null, pin = '', entryId = '', busy = false;
+
+  // Browser storage keeps the PIN and unsaved bill if the page reloads.
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  function message(text, ok) {
+    const m = $('msg');
+    m.textContent = text;
+    m.style.background = ok ? '#146c4a' : '#b3261e';
+    m.style.display = 'block';
+    clearTimeout(m.timer);
+    m.timer = setTimeout(() => m.style.display = 'none', 3500);
+  }
+
+  function showToday(t) {
+    $('today').textContent = 'Today: ₹' + t.amount + '  |  Qty sold: ' + t.qty;
+  }
+
+  function load() {
+    pin = store.get('stallPin') || prompt('Enter PIN') || '';
+    google.script.run
+      .withSuccessHandler(d => { store.set('stallPin', pin); items = d.items; showToday(d.today); })
+      .withFailureHandler(e => {
+        if (e.message.indexOf('Wrong PIN') > -1) store.set('stallPin', '');
+        $('today').textContent = 'Could not load. Please reload the page.';
+        message(e.message, false);
+      })
+      .getData(pin);
+  }
+
+  function showDropdown() {
+    const q = $('name').value.trim().toLowerCase();
+    const box = $('dropdown');
+    box.textContent = '';
+    items.filter(i => q.split(/\s+/).every(w => (i.name + ' ' + i.head).toLowerCase().includes(w))).forEach(i => {
+      const d = document.createElement('div');
+      d.textContent = i.name;
+      d.onclick = () => pick(i);
+      box.appendChild(d);
+    });
+    box.style.display = box.children.length ? 'block' : 'none';
+  }
+
+  function pick(i) {
+    selected = i;
+    $('name').value = i.name;
+    $('head').value = i.head;
+    $('mrp').value = i.mrp;
+    $('dropdown').style.display = 'none';
+    fillAmount();
+    $('qty').focus();
+  }
+
+  // Amount is filled as MRP x Qty. It can be changed if sold at another price.
+  function fillAmount() {
+    const q = Number($('qty').value);
+    $('amount').value = selected && q > 0 ? +(selected.mrp * q).toFixed(2) : '';
+  }
+
+  function clearForm() {
+    selected = null;
+    ['name', 'head', 'mrp', 'qty', 'amount'].forEach(id => $(id).value = '');
+  }
+
+  function render() {
+    const list = $('list');
+    list.textContent = cart.length ? '' : 'No items added yet.';
+    cart.forEach((c, n) => {
+      const line = document.createElement('div');
+      line.className = 'line';
+      const sr = document.createElement('b');
+      sr.textContent = n + 1;
+      const info = document.createElement('div');
+      info.className = 'info';
+      info.textContent = c.name;
+      const small = document.createElement('small');
+      small.textContent = c.head + ' | MRP ₹' + c.mrp + ' | Qty ' + c.qty;
+      info.appendChild(small);
+      const amt = document.createElement('b');
+      amt.textContent = '₹' + c.amount;
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.disabled = busy;
+      del.onclick = () => { cart.splice(n, 1); changed(); };
+      line.append(sr, info, amt, del);
+      list.appendChild(line);
+    });
+    $('total').textContent = '₹' + +cart.reduce((s, c) => s + c.amount, 0).toFixed(2);
+    $('submitBtn').disabled = busy || !cart.length;
+    $('addBtn').disabled = busy;
+  }
+
+  function changed() {
+    entryId = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    store.set('stallCart', JSON.stringify({ id: entryId, cart: cart }));
+    render();
+  }
+
+  $('name').onfocus = showDropdown;
+  $('name').oninput = () => {
+    selected = null;
+    $('head').value = $('mrp').value = $('amount').value = '';
+    showDropdown();
+  };
+  $('qty').oninput = fillAmount;
+
+  function step(n) {
+    $('qty').value = Math.max(1, (Number($('qty').value) || 0) + n);
+    fillAmount();
+  }
+  $('minus').onclick = () => step(-1);
+  $('plus').onclick = () => step(1);
+
+  $('addBtn').onclick = () => {
+    const qty = Number($('qty').value);
+    if (!selected) return message('Select an item from the list', false);
+    if (!(qty > 0)) return message('Enter qty', false);
+    if ($('amount').value === '' || Number($('amount').value) < 0) return message('Enter amount', false);
+    cart.push({ name: selected.name, head: selected.head, mrp: selected.mrp, qty: qty, amount: Number($('amount').value) });
+    clearForm();
+    changed();
+  };
+
+  $('submitBtn').onclick = () => {
+    if ($('name').value.trim()) return message('Tap "+ Add Item" first, or clear the item name', false);
+    busy = true;
+    render();
+    $('submitBtn').textContent = 'Saving...';
+    const done = () => { busy = false; $('submitBtn').textContent = 'Submit Sale'; render(); };
+    google.script.run
+      .withSuccessHandler(t => { cart = []; changed(); done(); showToday(t); message('Sale saved', true); })
+      .withFailureHandler(e => { done(); message('Not saved: ' + e.message, false); })
+      .saveSale(pin, entryId, cart);
+  };
+
+  try {
+    const saved = JSON.parse(store.get('stallCart'));
+    if (saved) { cart = saved.cart; entryId = saved.id; }
+  } catch (e) {}
+  render();
+  load();
+</script>
+</body>
+</html>
