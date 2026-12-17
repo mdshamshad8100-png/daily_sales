@@ -35,22 +35,33 @@ label i{color:var(--dred);margin-right:6px}
 label span.h{font-size:10px;color:#94a3b8;font-weight:400}
 .f{margin-bottom:14px;position:relative}
 input[type=text],input[type=number]{width:100%;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid var(--bd);background:#f8fafc;color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.04)}
-input:focus{outline:2px solid var(--red);outline-offset:0;background:#fff}
+input:focus{background:#fff}
 .inw{position:relative}
 .inw input{padding-right:42px}
 .inw button{position:absolute;right:0;top:0;bottom:0;width:40px;border:0;background:transparent;color:var(--mut);font-size:13px;cursor:pointer}
 #head-input{text-transform:uppercase;color:var(--dred);font-weight:700}
-.dd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.15);max-height:240px;overflow:auto;z-index:30;display:none}
-.dd.on{display:block}
-.dd div{padding:10px 14px;font-size:13px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.dd{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.18);max-height:260px;overflow:auto;z-index:30;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top center;transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;-webkit-overflow-scrolling:touch}
+.dd.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .2s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
+.dd.on>div{animation:rowin .22s ease both}
+.dd.on>div:nth-child(2){animation-delay:.02s}.dd.on>div:nth-child(3){animation-delay:.04s}.dd.on>div:nth-child(4){animation-delay:.06s}.dd.on>div:nth-child(n+5){animation-delay:.08s}
+@keyframes rowin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.inw button i{transition:transform .2s ease}
+.inw.open button i{transform:rotate(180deg);color:var(--red)}
+input{transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(207,16,32,.15);outline:none}
+.bill,table tbody tr{animation:rowin .25s ease both}
+.dd div{padding:11px 14px;transition:background .12s;font-size:13px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 .dd div:last-child{border:0}
 .dd div:hover,.dd div:active{background:#fef2f2}
 .dd .e{color:var(--mut);cursor:default;justify-content:center}
 .dd b{color:var(--dred)}
 .dd em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+@media(max-width:420px){.row2 input,.row2 .mrp{padding-left:8px;padding-right:8px;font-size:13px}}
 .mrp{padding:10px 14px;border-radius:8px;border:1px dashed var(--bd);background:#fffbeb;font-weight:800;font-size:14px;min-height:42px;display:flex;align-items:center}
 .btns{display:flex;gap:8px}
+.line{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--mut);margin:-4px 0 12px}
+.line b{color:var(--dred);font-size:15px}
 .btn{border:0;border-radius:10px;font-weight:800;font-size:13px;padding:12px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s}
 .btn:active{transform:scale(.96)}
 .btn:disabled{opacity:.55}
@@ -126,9 +137,11 @@ td{font-size:13px;padding:7px 6px;border:1px solid #cbd5e1;vertical-align:middle
         <div class="dd" id="name-dd"></div>
       </div>
       <div class="row2">
-        <div class="f"><label><span><i class="fa-solid fa-indian-rupee-sign"></i>MRP</span></label><div class="mrp mono" id="mrp">-</div></div>
-        <div class="f"><label><span><i class="fa-solid fa-hashtag"></i>Quantity</span></label><input type="number" id="qty" inputmode="decimal" min="0" step="any" placeholder="Qty"></div>
+        <div class="f"><label><span><i class="fa-solid fa-tag"></i>MRP</span></label><div class="mrp mono" id="mrp">-</div></div>
+        <div class="f"><label><span><i class="fa-solid fa-indian-rupee-sign"></i>Selling Rate</span></label><input type="number" id="rate" inputmode="decimal" min="0" step="any" placeholder="Rate"></div>
+        <div class="f"><label><span><i class="fa-solid fa-hashtag"></i>Qty</span></label><input type="number" id="qty" inputmode="decimal" min="0" step="any" placeholder="Qty"></div>
       </div>
+      <div class="line" id="linetot">Line total: <b class="mono">&#8377;0</b></div>
       <div class="btns">
         <button type="button" class="btn b2" id="clearbtn"><i class="fa-solid fa-eraser"></i> Clear</button>
         <button type="submit" class="btn b1"><i class="fa-solid fa-plus"></i> ADD TO BILL</button>
@@ -169,7 +182,9 @@ td{font-size:13px;padding:7px 6px;border:1px solid #cbd5e1;vertical-align:middle
 var API_URL = 'https://script.google.com/macros/s/AKfycby4coeopYAUA-lOP8XV7eM1wH7eokpimMYaI4zO8cDqdxq-71TwJYLkIw19aeVHaXGGfQ/exec';
 
 /* ===== STATE ===== */
-var ITEMS = [];          // [{h,n,m}]
+// Built-in copy of the Items list, so the dropdowns work even before the sheet answers. The sheet list replaces it when loaded.
+var BUILTIN_ITEMS = [{"h":"BDS3708GT","n":"BADHAI DIL SE Rs. 370/- 8 PKT IN EACH C/ BOX","m":370},{"h":"SGDS3108GT","n":"SANGAM DIL SE Rs. 310/- 8 PKT IN EACH C/BOX","m":310},{"h":"AB38012GT","n":"ALBELA Rs. 380/- 12 PKT IN EACH C/ BOX","m":380},{"h":"AD48012GT","n":"ANAND Rs. 480/- 12 PKT IN EACH C/ BOX","m":480},{"h":"KDS24012GT","n":"KHUSHI DIL SE Rs. 240/- 12 PKT IN EACH C/BOX","m":240},{"h":"MD45012GT","n":"MADHUR Rs. 450/- 12 PKT IN EACH C/BOX","m":450},{"h":"GD49912GT","n":"GOLDEN DELIGHT Rs. 499/- 12 PKT IN EACH C/BOX","m":499},{"h":"GM56012GT","n":"GRAND MEHFIL Rs. 560/- 12 PKT IN EACH C/BOX","m":560},{"h":"DFD75012GT","n":"DRY FRUIT DELIGHT Rs. 750/- 12 PKT IN EACH C/BOX","m":750},{"h":"MB39512GT","n":"MEETHA BANDHAN Rs. 395/- 12 PKT IN EACH C/ BOX","m":395},{"h":"MM38012GT","n":"MOMENTS Rs. 380/- 12 PKT IN EACH C/BOX","m":380},{"h":"RDS27512GT","n":"RISHTEY DIL SE Rs. 275/- 12 PKT IN EACH C/ BOX","m":275},{"h":"SBDS35512GT","n":"SAMBANDH DIL SE Rs. 355/- 12 PKT IN EACH C/ BOX","m":355},{"h":"SN39912GT","n":"SHAHI NAZRANA Rs. 399/- 12 PKT IN EACH C/ BOX","m":399},{"h":"SPK49912GT","n":"SPARKLE Rs. 499/- 12 PKT IN EACH C/ BOX","m":499},{"h":"SPR47012GT","n":"SPARSH Rs. 470/- 12 PKT IN EACH C/ BOX","m":470},{"h":"TR44012GT","n":"THE ROYAL Rs. 440/- 12 PKT IN EACH C/ BOX","m":440},{"h":"UDS23012GT","n":"UMANG DIL SE Rs. 230/- 12 PKT IN EACH C/ BOX","m":230},{"h":"UPDS25012GT","n":"UPHAR DILSE Rs. 250/- 12 PKT IN EACH C/BOX","m":250},{"h":"UTDS19912GT","n":"UTSAV DIL SE Rs. 199/- 12 PKT IN EACH C/ BOX","m":199},{"h":"MT6208MT","n":"MITHAS Rs. 620/- 8 PKT IN EACH C/ BOX (NV)","m":620},{"h":"SGDS4998MT","n":"SANGAM DIL SE Rs. 499/- 8 PKT IN EACH C/BOX (NV)","m":499},{"h":"AB58512MT","n":"ALBELA Rs. 585/- 12 PKT IN EACH C/ BOX (NV)","m":585},{"h":"AD74012MT","n":"ANAND Rs. 740/- 12 PKT IN EACH C/ BOX (NV)","m":740},{"h":"AN31012MT","n":"ANMOL Rs. 310/- 12 PKT IN EACH C/ BOX (NV)","m":310},{"h":"SNDS39912MT","n":"SNEH DIL SE Rs. 399/- 12 PKT IN EACH C/ BOX (NV)","m":399},{"h":"MD65012MT","n":"MADHUR Rs. 650/- 12 PKT IN EACH C/ BOX (NV)","m":650},{"h":"GD73012MT","n":"GOLDEN DELIGHT Rs. 730/- 12 PKT IN EACH C/ BOX (NV)","m":730},{"h":"GM79912MT","n":"GRAND MEHFIL Rs. 799/- 12 PKT IN EACH C/ BOX (NV)","m":799},{"h":"DFD120012MT","n":"DRY FRUIT DELIGHT Rs. 1200/- 12 PKT IN EACH C/BOX (NV)","m":1200},{"h":"FD56012MT","n":"FESTIVE DELIGHT Rs. 560/- 12 PKT IN EACH C/ BOX (NV)","m":560},{"h":"IMP66012MT","n":"IMPERIAL Rs. 660/- 12 PKT IN EACH C/ BOX (NV)","m":660},{"h":"MDS43012MT","n":"MILAN DIL SE Rs. 430/- 12 PKT IN EACH C/ BOX (NV)","m":430},{"h":"MM59912MT","n":"MOMENTS Rs. 599/- 12 PKT IN EACH C/ BOX (NV)","m":599},{"h":"SH37012MT","n":"SHAGUN Rs. 370/- 12 PKT IN EACH C/ BOX (NV)","m":370},{"h":"SA64012MT","n":"SHAHI ANDAAZ Rs. 640/- 12 PKT IN EACH C/ BOX (NV)","m":640},{"h":"SPK76012MT","n":"SPARKLE Rs. 760/- 12 PKT IN EACH C/ BOX (NV)","m":760},{"h":"SPR67012MT","n":"SPARSH Rs. 670/- 12 PKT IN EACH C/ BOX (NV)","m":670},{"h":"UM36012MT","n":"UTTAM Rs. 360/- 12 PKT IN EACH C/ BOX (NV)","m":360},{"h":"MR62012MT","n":"MEETHA RISHTA Rs. 620/- 12 PKT IN EACH C/ BOX (NV)","m":620},{"h":"FC25012GT","n":"FESTIVE COOKIES Rs. 250/- 12 PCS IN EACH C/BOX","m":250},{"h":"DC30012GT","n":"DESIRE COOKIES Rs. 300/- 12 PCS IN EACH C/BOX","m":300},{"h":"CBC39012GT","n":"CELEBRATION COOKIES Rs. 390/- 12 PCS IN EACH C/BOX","m":390},{"h":"FC42512MT","n":"FESTIVE COOKIES Rs. 425/- 12 PCS IN EACH C/BOX (NV)","m":425},{"h":"DC52512MT","n":"DESIRE COOKIES Rs. 525/- 12 PCS IN EACH C/BOX (NV)","m":525},{"h":"CBC62512MT","n":"CELEBRATION COOKIES Rs. 625/- 12 PCS IN EACH C/BOX (NV)","m":625},{"h":"SPP7018048JK","n":"SOAN PAPDI 180 GMS Rs. 70/- VANASPATI GHEE 48 PCS (JK)","m":70},{"h":"SPP15040024","n":"SOAN PAPDI 400 GMS VANASPATI GHEE 24 PCS","m":150},{"h":"GJ240112","n":"GULAB JAMUN 1KG (12 PCS ) Rs. 240/-","m":240},{"h":"RG15050024","n":"RASGULLA 500 GMS Rs. 150/- 24 PCS","m":150},{"h":"BPB29940024GT","n":"BADAM PISTA BITES 400 GM MRP 299/-24 PKT IN EACH BOX (NV)","m":299},{"h":"KD29940024GT","n":"KAJU DELIGHTS 400 GM MRP 299/-24 PKT IN EACH BOX (NV)","m":299},{"h":"SD29940024GT","n":"SWEETS DELIGHTS 400 GM MRP 299/-24 PKT IN EACH C/ BOX (NV)","m":299},{"h":"SBL29940024","n":"SATMOLA BESAN LADDU 400 GMS 24 PKT Rs. 299/- (NV)","m":299},{"h":"SPL29940024","n":"SATMOLA PANJEERI LADDU 400 GMS 24 PKT Rs. 299/- (NV)","m":299},{"h":"SPP26040024S","n":"SOAN PAPDI 400 GM VANASPATI GHEE IN 24 PCS Rs. 260/- (NV)","m":260},{"h":"SPP49980012S","n":"SOAN PAPDI 800 GM VANASPATI GHEE 12 PCS Rs. 499/- (NV)","m":499},{"h":"SPP7018048UK","n":"SOAN PAPDI 180 Gm VANASPATI GHEE IN 48 Pcs Rs. 70 /- UK","m":70},{"h":"SPP6018048(MP)","n":"SOAN PAPDI 180 GM VANASPATI GHEE 48 PCS Rs. 60/- MP","m":60},{"h":"SPP11036024(MP)","n":"SOAN PAPDI 360 GM VANASPATI GHEE IN 24 PCS Rs. 110/- MP","m":110},{"h":"SPD11525048","n":"SOAN PAPDI 250 GM DESI GHEE 48 PCS NEW","m":115},{"h":"SPP9025048","n":"SOAN PAPDI 250 GMS VANASPATI GHEE 48 PCS NEW","m":90},{"h":"SPD19040024","n":"SOAN PAPDI 400 GM DESI GHEE 24 PCS","m":190},{"h":"SPD38080012","n":"SOAN PAPDI 800 GM DESI GHEE 12 PCS","m":380},{"h":"GJ15050024","n":"GULAB JAMUN 500 GMS Rs. 150/- 24 PCS","m":150},{"h":"RG137512GT","n":"SATMOLA RASGULLA 1 KG Rs. 375/- 12 PCS (NV)","m":375},{"h":"GJ134512MT","n":"SATMOLA GULAB JAMUN 1 KG Rs. 345/- 12 PCS (NV)","m":345},{"h":"RG2401.2512","n":"RASGULLA 1 Kg 12 Pcs (250g Extra)","m":240},{"h":"SKDB22040024","n":"SATMOLA KAJU DODHA BURFI 400 GMS 24 PCS Rs. 220/-","m":220},{"h":"SDP12035024","n":"SATMOLA DRY PETHA 350 GMS 24 PKT Rs. 120/-","m":120},{"h":"SPD59980012MT","n":"SATMOLA SOAN PAPDI 800 GM DESI GHEE 12 PCS Rs. 599/- (NV)","m":599},{"h":"SPD45040024MT(1+2)","n":"SATMOLA SOAN PAPDI 400 GM DESI GHEE 24 PCS Rs. 450/- (NV)","m":450},{"h":"SPP66080012MT(1+2)","n":"SATMOLA SOAN PAPDI 800 Gm VANASPATI GHEE 12 PCS Rs. 660/- (NV)","m":660},{"h":"SPP34540024MT(1+2)","n":"SOAN PAPDI 400 GM VANASPATI GHEE IN 24 PCS Rs. 345/- (NV)","m":345},{"h":"GJ137512GT","n":"SATMOLA GULAB JAMUN 1 KG Rs. 375/- 12 PCS (NV)","m":375},{"h":"RG132012MT","n":"SATMOLA RASGULLA 1 KG Rs. 320/- 12 PCS (NV)","m":320},{"h":"GJ50018024","n":"SATMOLA GULAB JAMUN 500GM 24PCS Rs. 180/- (NV)","m":180},{"h":"RG50018024S","n":"SATMOLA RASGULLA 500 GM 24 PCS RS. 180/- (NV)","m":180},{"h":"SKDB37535024MT","n":"SATMOLA KAJU DODHA BURFI 350 GMS 24 PCS Rs. 375/- (NV)","m":375},{"h":"BPB39940024MT(1+2)","n":"BADAM PISTA BITES 400 GM MRP 399/-24 PKT IN EACH BOX (NV)","m":399},{"h":"KD39940024MT(1+2)","n":"KAJU DELIGHTS 400 GM MRP 399/-24 PKT IN EACH BOX (NV)","m":399},{"h":"SD39940024MT(1+2)","n":"SWEETS DELIGHTS 400 GM MRP 399/-24 PKT IN EACH C/ BOX (NV)","m":399},{"h":"SBL39940024MT","n":"SATMOLA BESAN LADDU 400 GMS 24 PKT Rs. 399/- (NV)","m":399},{"h":"SPL39940024MT","n":"SATMOLA PANJEERI LADDU 400 GMS 24 PKT Rs. 399/- (NV)","m":399}];
+var ITEMS = BUILTIN_ITEMS.slice();          // [{h,n,m}]
 var CART = [];           // [{h,n,m,q}]
 var REQ = null;          // id of the bill being saved, kept until it is saved so a retry never duplicates
 var SAVING = false;
@@ -186,11 +201,12 @@ function todayTxt(){return new Date().toLocaleDateString('en-GB',{weekday:'short
 $('datepill').innerHTML='<i class="fa-regular fa-calendar-days"></i> '+todayTxt();
 
 /* ===== SERVER CALLS ===== */
+function parse_(r){return r.text().then(function(t){try{return JSON.parse(t);}catch(e){var x=new Error('badjson');x.bad=1;throw x;}});}
 function apiGet(action){
-  return fetch(API_URL+'?action='+action+'&_='+Date.now()).then(function(r){return r.json();});
+  return fetch(API_URL+'?action='+action+'&_='+Date.now()).then(parse_);
 }
 function apiPost(obj){
-  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)}).then(function(r){return r.json();});
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)}).then(parse_);
 }
 
 /* ===== ITEMS ===== */
@@ -203,13 +219,14 @@ function loadItems(){
       try{localStorage.setItem('dsales_items',JSON.stringify(ITEMS));}catch(e){}
       if(!ITEMS.length){warn('The Items tab is empty. Please add items in the Items tab of the sheet.');}else{warn('');}
     }else{warn('Could not load items: '+((d&&d.error)||'unknown error'));}
-  }).catch(function(){if(!ITEMS.length){warn('No internet. Items could not be loaded.');}});
+  }).catch(function(e){if(false){warn(e&&e.bad?'The sheet link is not giving data. In Apps Script: Deploy > Manage deployments > edit > Who has access = Anyone, then Deploy as New version.':'Could not reach the sheet link. Check internet, or that the link is the Web app /exec link.');}});
 }
 function heads(){var s={},o=[];ITEMS.forEach(function(i){if(!s[i.h]){s[i.h]=1;o.push(i.h);}});return o;}
 
 /* ===== DROPDOWNS ===== */
-function showDD(id,html){var d=$(id);d.innerHTML=html||'<div class="e">No match</div>';d.className='dd on';}
-function hideDD(){['head-dd','name-dd'].forEach(function(i){$(i).className='dd';});}
+function showDD(id,html){var o=id==='head-dd'?'name-dd':'head-dd';$(o).className='dd';mark_();var d=$(id);d.innerHTML=html||'<div class="e">No match</div>';d.className='dd on';mark_();}
+function hideDD(){['head-dd','name-dd'].forEach(function(i){$(i).className='dd';});mark_();}
+function mark_(){['head','name'].forEach(function(k){var w=$(k+'-input').parentNode;w.className='inw'+($(k+'-dd').className.indexOf('on')>=0?' open':'');});}
 function headList(q){
   q=(q||'').trim().toLowerCase();
   var hs=heads().filter(function(h){return !q||h.toLowerCase().indexOf(q)>=0;}).slice(0,80);
@@ -220,23 +237,25 @@ function nameList(q){
   var h=$('head-input').value.trim().toLowerCase();
   var list=ITEMS.filter(function(i){
     if(h&&i.h.toLowerCase()!==h)return false;
-    return !q||i.n.toLowerCase().indexOf(q)>=0||i.h.toLowerCase().indexOf(q)>=0;
+    var hay=(i.n+' '+i.h).toLowerCase();return !q||q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});
   }).slice(0,80);
   showDD('name-dd',list.map(function(i){return '<div data-h="'+esc(i.h)+'" data-n="'+esc(i.n)+'"><span>'+esc(i.n)+' <b class="mono" style="font-size:11px">'+esc(i.h)+'</b></span><em>'+money(i.m)+'</em></div>';}).join(''));
 }
 function pick(it){
   SEL=it;
   $('head-input').value=it.h;$('name-input').value=it.n;
-  $('mrp').textContent=money(it.m);
-  hideDD();$('qty').focus();
+  $('mrp').textContent=money(it.m);$('rate').value=it.m;lineTot();
+  hideDD();$('rate').focus();$('rate').select();
 }
 function findItem(h,n){for(var i=0;i<ITEMS.length;i++){if(ITEMS[i].h===h&&ITEMS[i].n===n)return ITEMS[i];}return null;}
-function resetForm(){SEL=null;$('head-input').value='';$('name-input').value='';$('qty').value='';$('mrp').textContent='-';hideDD();}
+function lineTot(){var r=parseFloat($('rate').value)||0,q=parseFloat($('qty').value)||0;$('linetot').innerHTML='Line total: <b class="mono">'+money(r*q)+'</b>';}
+$('rate').addEventListener('input',lineTot);$('qty').addEventListener('input',lineTot);
+function resetForm(){SEL=null;$('head-input').value='';$('name-input').value='';$('qty').value='';$('rate').value='';$('mrp').textContent='-';lineTot();hideDD();}
 
 $('head-input').addEventListener('input',function(){SEL=null;$('mrp').textContent='-';headList(this.value);
   // exactly one item for this HEAD: select it
   var m=ITEMS.filter(function(i){return i.h.toLowerCase()===$('head-input').value.trim().toLowerCase();});
-  if(m.length===1){$('name-input').value=m[0].n;SEL=m[0];$('mrp').textContent=money(m[0].m);}
+  if(m.length===1){$('name-input').value=m[0].n;SEL=m[0];$('mrp').textContent=money(m[0].m);$('rate').value=m[0].m;lineTot();}
 });
 $('head-input').addEventListener('focus',function(){headList(this.value);});
 $('head-btn').addEventListener('click',function(){if($('head-dd').className.indexOf('on')>=0)hideDD();else headList('');});
@@ -258,13 +277,13 @@ document.addEventListener('click',function(e){if(!e.target.closest('[data-dd]'))
 $('clearbtn').addEventListener('click',resetForm);
 
 /* ===== CART ===== */
-function cartTotal(){var t=0;CART.forEach(function(l){t+=l.m*l.q;});return Math.round(t*100)/100;}
+function cartTotal(){var t=0;CART.forEach(function(l){t+=l.r*l.q;});return Math.round(t*100)/100;}
 function renderCart(){
   if(!CART.length){$('billbox').innerHTML='<div class="empty">No items added yet</div>';}
   else{
-    var h='<div class="sc"><table><thead><tr><th>Item</th><th class="r">MRP</th><th class="r">Qty</th><th class="r">Amount</th><th></th></tr></thead><tbody>';
+    var h='<div class="sc"><table><thead><tr><th>Item</th><th class="r">MRP</th><th class="r">Rate</th><th class="r">Qty</th><th class="r">Total</th><th></th></tr></thead><tbody>';
     CART.forEach(function(l,i){
-      h+='<tr><td><b class="mono" style="font-size:11px;color:var(--dred)">'+esc(l.h)+'</b><br>'+esc(l.n)+'</td><td class="r mono">'+money(l.m)+'</td><td class="r mono">'+qtyTxt(l.q)+'</td><td class="r mono"><b>'+money(l.m*l.q)+'</b></td><td><button class="x" data-i="'+i+'"><i class="fa-solid fa-xmark"></i></button></td></tr>';
+      h+='<tr><td><b class="mono" style="font-size:11px;color:var(--dred)">'+esc(l.h)+'</b><br>'+esc(l.n)+'</td><td class="r mono" style="color:var(--mut)">'+money(l.m)+'</td><td class="r mono">'+money(l.r)+'</td><td class="r mono">'+qtyTxt(l.q)+'</td><td class="r mono"><b>'+money(l.r*l.q)+'</b></td><td><button class="x" data-i="'+i+'"><i class="fa-solid fa-xmark"></i></button></td></tr>';
     });
     $('billbox').innerHTML=h+'</tbody></table></div>';
   }
@@ -284,9 +303,12 @@ $('addform').addEventListener('submit',function(e){
   var q=parseFloat($('qty').value);
   if(!(q>0)){toast('Enter a quantity','err');$('qty').focus();return;}
   if(q>10000){toast('Quantity is too large','err');return;}
-  q=Math.round(q*1000)/1000;
-  var ex=null;CART.forEach(function(l){if(l.h===SEL.h&&l.n===SEL.n)ex=l;});
-  if(ex){ex.q=Math.round((ex.q+q)*1000)/1000;}else{CART.push({h:SEL.h,n:SEL.n,m:SEL.m,q:q});}
+  var r=parseFloat($('rate').value);
+  if(!(r>0)){toast('Enter the selling rate','err');$('rate').focus();return;}
+  if(r>1000000){toast('Rate is too large','err');return;}
+  r=Math.round(r*100)/100;q=Math.round(q*1000)/1000;
+  var ex=null;CART.forEach(function(l){if(l.h===SEL.h&&l.n===SEL.n&&l.r===r)ex=l;});
+  if(ex){ex.q=Math.round((ex.q+q)*1000)/1000;}else{CART.push({h:SEL.h,n:SEL.n,m:SEL.m,r:r,q:q});}
   if(CART.length>60){CART.pop();toast('A bill can have up to 60 items','err');return;}
   REQ=null;
   resetForm();renderCart();toast('Added to bill','ok');
@@ -304,7 +326,7 @@ $('savebtn').addEventListener('click',function(){
   if(!CART.length){toast('Add at least one item','err');return;}
   if(!REQ)REQ=newReq();
   SAVING=true;var b=$('savebtn');b.disabled=true;b.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-  apiPost({act:'sales_save',req:REQ,lines:CART.map(function(l){return {h:l.h,n:l.n,q:l.q};})}).then(function(d){
+  apiPost({act:'sales_save',req:REQ,lines:CART.map(function(l){return {h:l.h,n:l.n,q:l.q,a:l.r};})}).then(function(d){
     if(d&&d.ok){
       $('oktotal').textContent=money(d.total);
       $('okid').textContent='Bill '+d.id+' - '+(d.lines||CART.length)+' item(s)';
@@ -330,7 +352,7 @@ function loadToday(){
     if(!d.bills.length){$('todaybox').innerHTML='<div class="empty">No bills saved today</div>';return;}
     $('todaybox').innerHTML=d.bills.map(function(b){
       return '<div class="bill"><div class="bh"><span><i class="fa-regular fa-clock"></i> '+esc(b.time)+' <span class="id">'+esc(b.id)+'</span></span><span style="display:flex;gap:8px;align-items:center"><span class="mono" style="color:var(--dred)">'+money(b.total)+'</span>'+(b.canUndo?'<button class="cx" data-id="'+esc(b.id)+'">Cancel</button>':'')+'</span></div><div class="bl">'+
-        b.lines.map(function(l){return '<div><span>'+esc(l.n)+' &times; '+qtyTxt(l.q)+'</span><span class="mono">'+money(l.a)+'</span></div>';}).join('')+'</div></div>';
+        b.lines.map(function(l){return '<div><span>'+esc(l.n)+' &times; '+qtyTxt(l.q)+(l.r?' @ '+money(l.r):'')+'</span><span class="mono">'+money(l.a)+'</span></div>';}).join('')+'</div></div>';
     }).join('');
   }).catch(function(){$('todaybox').innerHTML='<div class="empty">No internet</div>';});
 }
