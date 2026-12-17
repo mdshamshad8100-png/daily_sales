@@ -1,222 +1,354 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#a80b18">
+<title>Satmola Daily Sales</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-  :root { --red:#9b1c1f; --dark:#6f1014; --gold:#f2b632; --cream:#fdf6e9; --ink:#2b1d16; --soft:#8a7566; --edge:#ecdcc0; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--cream); color: var(--ink); }
-  header { background: linear-gradient(135deg, var(--red), var(--dark)); color: #fff; padding: 16px 16px 46px; border-bottom: 4px solid var(--gold); }
-  .wrap { max-width: 520px; margin: 0 auto; }
-  header h1 { margin: 0; font-size: 26px; letter-spacing: 4px; color: var(--gold); }
-  header p { margin: 2px 0 0; font-size: 13px; letter-spacing: 1px; opacity: .9; }
-  #today { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 20px; }
-  main { max-width: 520px; margin: -32px auto 0; padding: 0 12px 20px; }
-  .card { background: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(111,16,20,.09); }
-  label { display: block; font-size: 12px; font-weight: 600; color: var(--soft); margin: 11px 0 4px; }
-  .card > label:first-child { margin-top: 0; }
-  input { width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid var(--edge); border-radius: 10px; background: #fff; color: var(--ink); }
-  input:focus { outline: none; border-color: var(--red); }
-  input[readonly] { background: #faf3e4; }
-  .row { display: flex; gap: 10px; }
-  .row > div { flex: 1; min-width: 0; }
-  .stepper { display: flex; gap: 6px; }
-  .stepper input { text-align: center; min-width: 0; }
-  .stepper button { width: 42px; flex: none; margin: 0; padding: 0; background: #f7e7c4; color: var(--dark); font-size: 22px; }
-  #dropdown { display: none; border: 1.5px solid var(--edge); border-radius: 10px; max-height: 300px; overflow-y: auto; margin-top: 4px; }
-  #dropdown div { padding: 12px; border-bottom: 1px solid var(--edge); font-size: 14px; }
-  #dropdown div:active { background: #faf3e4; }
-  button { width: 100%; padding: 14px; font-size: 17px; font-weight: 700; border: 0; border-radius: 11px; margin-top: 14px; color: #fff; background: var(--red); }
-  button:disabled { opacity: .45; }
-  #submitBtn { background: #1f7a46; }
-  .line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--edge); }
-  .line .info { flex: 1; min-width: 0; font-size: 14px; }
-  .line small { color: var(--soft); display: block; margin-top: 2px; }
-  .line button { width: auto; margin: 0; padding: 6px 11px; background: #fbe9e7; color: var(--red); }
-  #list { color: var(--soft); }
-  .line { color: var(--ink); }
-  .total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin-top: 12px; color: var(--dark); }
-  #msg { display: none; position: fixed; left: 12px; right: 12px; bottom: 14px; padding: 14px; border-radius: 10px; color: #fff; text-align: center; }
+/* Same look as the Daily Stock Logger: red/yellow Satmola theme, white cards, simple layout */
+:root{--red:#cf1020;--dred:#a80b18;--yel:#fed100;--bg:#f1f5f9;--bd:#cbd5e1;--tx:#1e293b;--mut:#64748b}
+*{box-sizing:border-box;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:70px}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+header{background:linear-gradient(90deg,var(--dred),var(--red),var(--dred));color:#fff;border-bottom:2px solid var(--yel);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hin{max-width:56rem;margin:0 auto;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{height:38px;width:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));flex:none}
+.brand h1{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--yel);font-weight:800}
+.brand p{margin:0;font-size:11px;color:rgba(255,255,255,.9);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{text-align:right;padding-left:10px;border-left:1px solid rgba(255,255,255,.25);flex:none}
+.badge small{display:block;font-size:10px;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.8)}
+.badge b{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:var(--yel);font-weight:800;font-size:14px;padding:2px 9px;border-radius:6px}
+main{max-width:56rem;margin:0 auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:16px;position:relative}
+.ch{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;gap:8px}
+.ch h2{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.ico{width:28px;height:28px;border-radius:8px;background:#fee2e2;color:var(--red);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.pill{font-size:11px;font-weight:600;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pill.warn{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.pill.bad{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+label{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px}
+label i{color:var(--dred);margin-right:6px}
+label span.h{font-size:10px;color:#94a3b8;font-weight:400}
+.f{margin-bottom:14px;position:relative}
+input[type=text],input[type=number]{width:100%;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid var(--bd);background:#f8fafc;color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+input:focus{outline:2px solid var(--red);outline-offset:0;background:#fff}
+.inw{position:relative}
+.inw input{padding-right:42px}
+.inw button{position:absolute;right:0;top:0;bottom:0;width:40px;border:0;background:transparent;color:var(--mut);font-size:13px;cursor:pointer}
+#head-input{text-transform:uppercase;color:var(--dred);font-weight:700}
+.dd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.15);max-height:240px;overflow:auto;z-index:30;display:none}
+.dd.on{display:block}
+.dd div{padding:10px 14px;font-size:13px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.dd div:last-child{border:0}
+.dd div:hover,.dd div:active{background:#fef2f2}
+.dd .e{color:var(--mut);cursor:default;justify-content:center}
+.dd b{color:var(--dred)}
+.dd em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mrp{padding:10px 14px;border-radius:8px;border:1px dashed var(--bd);background:#fffbeb;font-weight:800;font-size:14px;min-height:42px;display:flex;align-items:center}
+.btns{display:flex;gap:8px}
+.btn{border:0;border-radius:10px;font-weight:800;font-size:13px;padding:12px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.55}
+.b1{background:var(--red);color:#fff;flex:1;box-shadow:0 2px 6px rgba(207,16,32,.35)}
+.b1:hover{background:var(--dred)}
+.b2{background:#f1f5f9;color:#334155;border:1px solid var(--bd)}
+.b3{background:#047857;color:#fff;flex:1;font-size:15px;padding:14px;box-shadow:0 2px 6px rgba(4,120,87,.35)}
+table{width:100%;border-collapse:collapse}
+th{background:#E2EFDA;color:#375623;font-size:12px;font-weight:700;padding:7px 6px;text-align:left;border:1px solid #9ca3af}
+td{font-size:13px;padding:7px 6px;border:1px solid #cbd5e1;vertical-align:middle}
+.r{text-align:right}
+.sc{overflow-x:auto}
+.x{border:0;background:#fee2e2;color:var(--red);width:28px;height:28px;border-radius:7px;cursor:pointer}
+.tot{display:flex;justify-content:space-between;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;margin:12px 0}
+.tot span{font-weight:700;font-size:13px}
+.tot b{font-size:22px;color:var(--dred)}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:18px 0}
+.bill{border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;overflow:hidden}
+.bh{background:#f8fafc;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.bh .id{color:var(--mut);font-weight:500;font-size:11px}
+.bl{padding:4px 12px}
+.bl div{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dotted #e2e8f0;gap:8px}
+.bl div:last-child{border:0}
+.cx{border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-weight:700;font-size:11px;border-radius:7px;padding:5px 9px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.err{background:#b91c1c}
+#toast.ok{background:#047857}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ov.on{display:flex}
+.md{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:20px;text-align:center}
+.md h3{margin:0 0 6px;font-size:16px}
+.md p{margin:0 0 14px;font-size:13px;color:var(--mut)}
+.md .big{font-size:26px;font-weight:800;color:#047857;margin:4px 0 12px}
+#warn{display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:600}
+/* opening splash, same idea as the Stock Logger */
+#sp{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,var(--dred),var(--red));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .6s}
+#sp.out{opacity:0;pointer-events:none}
+#sp svg{width:150px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+#sp .t{margin-top:14px;font-weight:800;letter-spacing:.25em;color:var(--yel);font-size:15px}
+#sp .s{font-size:12px;opacity:.85;margin-top:4px}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>SATMOLA</h1>
-    <p>DAILY_SALES</p>
-    <div id="today">Loading...</div>
-  </div>
-</header>
-<main>
-  <div class="card">
-    <label for="name">Item Name</label>
-    <input id="name" placeholder="Search, e.g. gulab 500" autocomplete="off">
-    <div id="dropdown"></div>
-    <div class="row">
-      <div><label for="head">Item Head</label><input id="head" readonly></div>
-      <div><label for="mrp">MRP</label><input id="mrp" readonly></div>
-    </div>
-    <div class="row">
-      <div><label for="qty">Qty</label><div class="stepper"><button id="minus" type="button">−</button><input id="qty" type="number" inputmode="numeric" min="1"><button id="plus" type="button">+</button></div></div>
-      <div><label for="amount">Amount (Total Sale)</label><input id="amount" type="number" inputmode="decimal" min="0"></div>
-    </div>
-    <button id="addBtn" type="button">+ Add Item</button>
-  </div>
+<div id="sp"><svg viewBox="0 0 280 120"><ellipse cx="140" cy="60" rx="136" ry="56" fill="#e8c285" stroke="#c99f5e" stroke-width="2"/><ellipse cx="140" cy="60" rx="126" ry="48" fill="#e21c25"/><text x="140" y="75" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-size="44" letter-spacing=".5" fill="#fff" stroke="#c8131b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">SATMOLA</text></svg><div class="t">DAILY SALES</div><div class="s">Stall Billing</div></div>
 
-  <div class="card">
-    <div id="list"></div>
-    <div class="total"><span>Bill Total</span><span id="total">₹0</span></div>
-    <button id="submitBtn" type="button" disabled>Submit Sale</button>
+<header><div class="hin">
+  <div class="brand">
+    <svg viewBox="0 0 280 120"><ellipse cx="140" cy="60" rx="136" ry="56" fill="#e8c285" stroke="#c99f5e" stroke-width="2"/><ellipse cx="140" cy="60" rx="126" ry="48" fill="#e21c25"/><text x="140" y="75" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-size="44" letter-spacing=".5" fill="#fff" stroke="#c8131b" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">SATMOLA</text></svg>
+    <div style="min-width:0"><h1><i class="fa-solid fa-cash-register"></i> Daily Sales</h1><p>Stall Sales Billing</p></div>
   </div>
+  <div class="badge"><small>Today</small><b id="badge">&#8377;0</b></div>
+</div></header>
+
+<main>
+  <div id="warn"></div>
+
+  <!-- 1. Add item to bill -->
+  <section class="card">
+    <div class="ch">
+      <h2><span class="ico"><i class="fa-solid fa-pen-nib"></i></span>New Bill</h2>
+      <span class="pill" id="datepill"></span>
+    </div>
+    <form id="addform" autocomplete="off">
+      <div class="f" data-dd="1">
+        <label><span><i class="fa-solid fa-barcode"></i>Item HEAD</span><span class="h">Type or choose</span></label>
+        <div class="inw"><input type="text" id="head-input" placeholder="Type or search HEAD..." autocomplete="off"><button type="button" id="head-btn"><i class="fa-solid fa-chevron-down"></i></button></div>
+        <div class="dd" id="head-dd"></div>
+      </div>
+      <div class="f" data-dd="1">
+        <label><span><i class="fa-solid fa-box"></i>Item Name</span><span class="h">Fills the HEAD automatically</span></label>
+        <div class="inw"><input type="text" id="name-input" placeholder="Type item name..." autocomplete="off"><button type="button" id="name-btn"><i class="fa-solid fa-chevron-down"></i></button></div>
+        <div class="dd" id="name-dd"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label><span><i class="fa-solid fa-indian-rupee-sign"></i>MRP</span></label><div class="mrp mono" id="mrp">-</div></div>
+        <div class="f"><label><span><i class="fa-solid fa-hashtag"></i>Quantity</span></label><input type="number" id="qty" inputmode="decimal" min="0" step="any" placeholder="Qty"></div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn b2" id="clearbtn"><i class="fa-solid fa-eraser"></i> Clear</button>
+        <button type="submit" class="btn b1"><i class="fa-solid fa-plus"></i> ADD TO BILL</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 2. Current bill -->
+  <section class="card">
+    <div class="ch">
+      <h2><span class="ico"><i class="fa-solid fa-receipt"></i></span>Current Bill</h2>
+      <span class="pill warn" id="billsum">0 items</span>
+    </div>
+    <div id="billbox"><div class="empty">No items added yet</div></div>
+    <div class="tot"><span>Bill Total</span><b class="mono" id="billtotal">&#8377;0</b></div>
+    <div class="btns">
+      <button type="button" class="btn b2" id="newbill"><i class="fa-solid fa-rotate-left"></i> Empty</button>
+      <button type="button" class="btn b3" id="savebtn"><i class="fa-solid fa-floppy-disk"></i> SAVE BILL</button>
+    </div>
+  </section>
+
+  <!-- 3. Today's saved bills -->
+  <section class="card">
+    <div class="ch">
+      <h2><span class="ico"><i class="fa-solid fa-clock-rotate-left"></i></span>Today's Bills</h2>
+      <span class="pill" id="todaysum">0 bills</span>
+    </div>
+    <div id="todaybox"><div class="empty">Loading...</div></div>
+  </section>
 </main>
-<div id="msg"></div>
+
+<div class="ov" id="okov"><div class="md"><div style="font-size:40px;color:#047857"><i class="fa-solid fa-circle-check"></i></div><h3>Bill Saved</h3><div class="big mono" id="oktotal"></div><p id="okid"></p><button class="btn b1" style="width:100%" id="okbtn">OK, NEW BILL</button></div></div>
+<div id="toast"></div>
 
 <script>
-  const $ = id => document.getElementById(id);
-  let items = [], cart = [], selected = null, pin = '', entryId = '', busy = false;
+/* ===== SETTINGS ===== */
+// Paste the Daily_sales Apps Script "Web app" URL (ends with /exec) between the quotes.
+var API_URL = 'https://script.google.com/macros/s/AKfycby4coeopYAUA-lOP8XV7eM1wH7eokpimMYaI4zO8cDqdxq-71TwJYLkIw19aeVHaXGGfQ/exec';
 
-  // Browser storage keeps the PIN and unsaved bill if the page reloads.
-  const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  };
+/* ===== STATE ===== */
+var ITEMS = [];          // [{h,n,m}]
+var CART = [];           // [{h,n,m,q}]
+var REQ = null;          // id of the bill being saved, kept until it is saved so a retry never duplicates
+var SAVING = false;
+var SEL = null;          // selected item {h,n,m}
 
-  function message(text, ok) {
-    const m = $('msg');
-    m.textContent = text;
-    m.style.background = ok ? '#146c4a' : '#b3261e';
-    m.style.display = 'block';
-    clearTimeout(m.timer);
-    m.timer = setTimeout(() => m.style.display = 'none', 3500);
-  }
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(n){n=Math.round((+n||0)*100)/100;return '\u20B9'+n.toLocaleString('en-IN',{maximumFractionDigits:2});}
+function qtyTxt(q){return String(Math.round(q*1000)/1000);}
+var tt=null;
+function toast(msg,kind){var t=$('toast');t.textContent=msg;t.className='on '+(kind||'');clearTimeout(tt);tt=setTimeout(function(){t.className='';},2800);}
+function warn(msg){var w=$('warn');if(!msg){w.style.display='none';return;}w.textContent=msg;w.style.display='block';}
+function todayTxt(){return new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});}
+$('datepill').innerHTML='<i class="fa-regular fa-calendar-days"></i> '+todayTxt();
 
-  function showToday(t) {
-    $('today').textContent = 'Today: ₹' + t.amount + '  |  Qty sold: ' + t.qty;
-  }
+/* ===== SERVER CALLS ===== */
+function apiGet(action){
+  return fetch(API_URL+'?action='+action+'&_='+Date.now()).then(function(r){return r.json();});
+}
+function apiPost(obj){
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)}).then(function(r){return r.json();});
+}
 
-  function load() {
-    pin = store.get('stallPin') || prompt('Enter PIN') || '';
-    google.script.run
-      .withSuccessHandler(d => { store.set('stallPin', pin); items = d.items; showToday(d.today); })
-      .withFailureHandler(e => {
-        if (e.message.indexOf('Wrong PIN') > -1) store.set('stallPin', '');
-        $('today').textContent = 'Could not load. Please reload the page.';
-        message(e.message, false);
-      })
-      .getData(pin);
-  }
+/* ===== ITEMS ===== */
+function loadItems(){
+  try{var c=JSON.parse(localStorage.getItem('dsales_items')||'null');if(c&&c.length){ITEMS=c;}}catch(e){}
+  if(!API_URL){return;}
+  apiGet('items').then(function(d){
+    if(d&&d.ok&&d.items){
+      ITEMS=d.items;
+      try{localStorage.setItem('dsales_items',JSON.stringify(ITEMS));}catch(e){}
+      if(!ITEMS.length){warn('The Items tab is empty. Please add items in the Items tab of the sheet.');}else{warn('');}
+    }else{warn('Could not load items: '+((d&&d.error)||'unknown error'));}
+  }).catch(function(){if(!ITEMS.length){warn('No internet. Items could not be loaded.');}});
+}
+function heads(){var s={},o=[];ITEMS.forEach(function(i){if(!s[i.h]){s[i.h]=1;o.push(i.h);}});return o;}
 
-  function showDropdown() {
-    const q = $('name').value.trim().toLowerCase();
-    const box = $('dropdown');
-    box.textContent = '';
-    items.filter(i => q.split(/\s+/).every(w => (i.name + ' ' + i.head).toLowerCase().includes(w))).forEach(i => {
-      const d = document.createElement('div');
-      d.textContent = i.name;
-      d.onclick = () => pick(i);
-      box.appendChild(d);
+/* ===== DROPDOWNS ===== */
+function showDD(id,html){var d=$(id);d.innerHTML=html||'<div class="e">No match</div>';d.className='dd on';}
+function hideDD(){['head-dd','name-dd'].forEach(function(i){$(i).className='dd';});}
+function headList(q){
+  q=(q||'').trim().toLowerCase();
+  var hs=heads().filter(function(h){return !q||h.toLowerCase().indexOf(q)>=0;}).slice(0,80);
+  showDD('head-dd',hs.map(function(h){var n=ITEMS.filter(function(i){return i.h===h;}).length;return '<div data-h="'+esc(h)+'"><b class="mono">'+esc(h)+'</b><em>'+n+' item'+(n>1?'s':'')+'</em></div>';}).join(''));
+}
+function nameList(q){
+  q=(q||'').trim().toLowerCase();
+  var h=$('head-input').value.trim().toLowerCase();
+  var list=ITEMS.filter(function(i){
+    if(h&&i.h.toLowerCase()!==h)return false;
+    return !q||i.n.toLowerCase().indexOf(q)>=0||i.h.toLowerCase().indexOf(q)>=0;
+  }).slice(0,80);
+  showDD('name-dd',list.map(function(i){return '<div data-h="'+esc(i.h)+'" data-n="'+esc(i.n)+'"><span>'+esc(i.n)+' <b class="mono" style="font-size:11px">'+esc(i.h)+'</b></span><em>'+money(i.m)+'</em></div>';}).join(''));
+}
+function pick(it){
+  SEL=it;
+  $('head-input').value=it.h;$('name-input').value=it.n;
+  $('mrp').textContent=money(it.m);
+  hideDD();$('qty').focus();
+}
+function findItem(h,n){for(var i=0;i<ITEMS.length;i++){if(ITEMS[i].h===h&&ITEMS[i].n===n)return ITEMS[i];}return null;}
+function resetForm(){SEL=null;$('head-input').value='';$('name-input').value='';$('qty').value='';$('mrp').textContent='-';hideDD();}
+
+$('head-input').addEventListener('input',function(){SEL=null;$('mrp').textContent='-';headList(this.value);
+  // exactly one item for this HEAD: select it
+  var m=ITEMS.filter(function(i){return i.h.toLowerCase()===$('head-input').value.trim().toLowerCase();});
+  if(m.length===1){$('name-input').value=m[0].n;SEL=m[0];$('mrp').textContent=money(m[0].m);}
+});
+$('head-input').addEventListener('focus',function(){headList(this.value);});
+$('head-btn').addEventListener('click',function(){if($('head-dd').className.indexOf('on')>=0)hideDD();else headList('');});
+$('name-input').addEventListener('input',function(){SEL=null;$('mrp').textContent='-';nameList(this.value);});
+$('name-input').addEventListener('focus',function(){nameList(this.value);});
+$('name-btn').addEventListener('click',function(){if($('name-dd').className.indexOf('on')>=0)hideDD();else nameList('');});
+$('head-dd').addEventListener('click',function(e){
+  var d=e.target.closest('[data-h]');if(!d)return;
+  var h=d.getAttribute('data-h');
+  var m=ITEMS.filter(function(i){return i.h===h;});
+  if(m.length===1){pick(m[0]);}
+  else{$('head-input').value=h;$('name-input').value='';SEL=null;$('mrp').textContent='-';hideDD();nameList('');}
+});
+$('name-dd').addEventListener('click',function(e){
+  var d=e.target.closest('[data-n]');if(!d)return;
+  var it=findItem(d.getAttribute('data-h'),d.getAttribute('data-n'));if(it)pick(it);
+});
+document.addEventListener('click',function(e){if(!e.target.closest('[data-dd]'))hideDD();});
+$('clearbtn').addEventListener('click',resetForm);
+
+/* ===== CART ===== */
+function cartTotal(){var t=0;CART.forEach(function(l){t+=l.m*l.q;});return Math.round(t*100)/100;}
+function renderCart(){
+  if(!CART.length){$('billbox').innerHTML='<div class="empty">No items added yet</div>';}
+  else{
+    var h='<div class="sc"><table><thead><tr><th>Item</th><th class="r">MRP</th><th class="r">Qty</th><th class="r">Amount</th><th></th></tr></thead><tbody>';
+    CART.forEach(function(l,i){
+      h+='<tr><td><b class="mono" style="font-size:11px;color:var(--dred)">'+esc(l.h)+'</b><br>'+esc(l.n)+'</td><td class="r mono">'+money(l.m)+'</td><td class="r mono">'+qtyTxt(l.q)+'</td><td class="r mono"><b>'+money(l.m*l.q)+'</b></td><td><button class="x" data-i="'+i+'"><i class="fa-solid fa-xmark"></i></button></td></tr>';
     });
-    box.style.display = box.children.length ? 'block' : 'none';
+    $('billbox').innerHTML=h+'</tbody></table></div>';
   }
-
-  function pick(i) {
-    selected = i;
-    $('name').value = i.name;
-    $('head').value = i.head;
-    $('mrp').value = i.mrp;
-    $('dropdown').style.display = 'none';
-    fillAmount();
-    $('qty').focus();
+  $('billtotal').textContent=money(cartTotal());
+  $('billsum').textContent=CART.length+' item'+(CART.length===1?'':'s');
+}
+$('billbox').addEventListener('click',function(e){var b=e.target.closest('.x');if(!b)return;CART.splice(+b.getAttribute('data-i'),1);REQ=null;renderCart();});
+$('addform').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!SEL){
+    // try to match what was typed
+    var it=findItem($('head-input').value.trim().toUpperCase(),$('name-input').value.trim());
+    if(!it){var m=ITEMS.filter(function(i){return i.n.toLowerCase()===$('name-input').value.trim().toLowerCase();});if(m.length===1)it=m[0];}
+    if(it)SEL=it;
   }
+  if(!SEL){toast('Please choose an item from the list','err');return;}
+  var q=parseFloat($('qty').value);
+  if(!(q>0)){toast('Enter a quantity','err');$('qty').focus();return;}
+  if(q>10000){toast('Quantity is too large','err');return;}
+  q=Math.round(q*1000)/1000;
+  var ex=null;CART.forEach(function(l){if(l.h===SEL.h&&l.n===SEL.n)ex=l;});
+  if(ex){ex.q=Math.round((ex.q+q)*1000)/1000;}else{CART.push({h:SEL.h,n:SEL.n,m:SEL.m,q:q});}
+  if(CART.length>60){CART.pop();toast('A bill can have up to 60 items','err');return;}
+  REQ=null;
+  resetForm();renderCart();toast('Added to bill','ok');
+});
+$('newbill').addEventListener('click',function(){
+  if(!CART.length)return;
+  if(confirm('Remove all items from this bill?')){CART=[];REQ=null;renderCart();}
+});
 
-  // Amount is filled as MRP x Qty. It can be changed if sold at another price.
-  function fillAmount() {
-    const q = Number($('qty').value);
-    $('amount').value = selected && q > 0 ? +(selected.mrp * q).toFixed(2) : '';
-  }
+/* ===== SAVE ===== */
+function newReq(){return 'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+$('savebtn').addEventListener('click',function(){
+  if(SAVING)return;
+  if(!API_URL){toast('Sheet link is not set in this page yet','err');return;}
+  if(!CART.length){toast('Add at least one item','err');return;}
+  if(!REQ)REQ=newReq();
+  SAVING=true;var b=$('savebtn');b.disabled=true;b.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+  apiPost({act:'sales_save',req:REQ,lines:CART.map(function(l){return {h:l.h,n:l.n,q:l.q};})}).then(function(d){
+    if(d&&d.ok){
+      $('oktotal').textContent=money(d.total);
+      $('okid').textContent='Bill '+d.id+' - '+(d.lines||CART.length)+' item(s)';
+      $('okov').className='ov on';
+      CART=[];REQ=null;renderCart();loadToday();
+    }else{
+      REQ=null;toast((d&&d.error)||'Could not save. Please try again.','err');
+    }
+  }).catch(function(){
+    // Not sure if it reached the sheet. REQ is kept, so pressing Save again can never create a duplicate.
+    toast('No internet. Press SAVE again - it will not be duplicated.','err');
+  }).then(function(){SAVING=false;b.disabled=false;b.innerHTML='<i class="fa-solid fa-floppy-disk"></i> SAVE BILL';});
+});
+$('okbtn').addEventListener('click',function(){$('okov').className='ov';});
 
-  function clearForm() {
-    selected = null;
-    ['name', 'head', 'mrp', 'qty', 'amount'].forEach(id => $(id).value = '');
-  }
+/* ===== TODAY'S BILLS ===== */
+function loadToday(){
+  if(!API_URL){$('todaybox').innerHTML='<div class="empty">Sheet link is not set yet</div>';return;}
+  apiGet('today').then(function(d){
+    if(!d||!d.ok){$('todaybox').innerHTML='<div class="empty">Could not load bills</div>';return;}
+    $('badge').textContent=money(d.total);
+    $('todaysum').textContent=d.count+' bill'+(d.count===1?'':'s');
+    if(!d.bills.length){$('todaybox').innerHTML='<div class="empty">No bills saved today</div>';return;}
+    $('todaybox').innerHTML=d.bills.map(function(b){
+      return '<div class="bill"><div class="bh"><span><i class="fa-regular fa-clock"></i> '+esc(b.time)+' <span class="id">'+esc(b.id)+'</span></span><span style="display:flex;gap:8px;align-items:center"><span class="mono" style="color:var(--dred)">'+money(b.total)+'</span>'+(b.canUndo?'<button class="cx" data-id="'+esc(b.id)+'">Cancel</button>':'')+'</span></div><div class="bl">'+
+        b.lines.map(function(l){return '<div><span>'+esc(l.n)+' &times; '+qtyTxt(l.q)+'</span><span class="mono">'+money(l.a)+'</span></div>';}).join('')+'</div></div>';
+    }).join('');
+  }).catch(function(){$('todaybox').innerHTML='<div class="empty">No internet</div>';});
+}
+$('todaybox').addEventListener('click',function(e){
+  var b=e.target.closest('.cx');if(!b)return;
+  if(!confirm('Cancel this bill? It will be removed from today\'s sales.'))return;
+  b.disabled=true;
+  apiPost({act:'sales_undo',id:b.getAttribute('data-id')}).then(function(d){
+    if(d&&d.ok){toast('Bill cancelled','ok');}else{toast((d&&d.error)||'Could not cancel','err');}
+    loadToday();
+  }).catch(function(){toast('No internet','err');b.disabled=false;});
+});
 
-  function render() {
-    const list = $('list');
-    list.textContent = cart.length ? '' : 'No items added yet.';
-    cart.forEach((c, n) => {
-      const line = document.createElement('div');
-      line.className = 'line';
-      const sr = document.createElement('b');
-      sr.textContent = n + 1;
-      const info = document.createElement('div');
-      info.className = 'info';
-      info.textContent = c.name;
-      const small = document.createElement('small');
-      small.textContent = c.head + ' | MRP ₹' + c.mrp + ' | Qty ' + c.qty;
-      info.appendChild(small);
-      const amt = document.createElement('b');
-      amt.textContent = '₹' + c.amount;
-      const del = document.createElement('button');
-      del.textContent = '✕';
-      del.disabled = busy;
-      del.onclick = () => { cart.splice(n, 1); changed(); };
-      line.append(sr, info, amt, del);
-      list.appendChild(line);
-    });
-    $('total').textContent = '₹' + +cart.reduce((s, c) => s + c.amount, 0).toFixed(2);
-    $('submitBtn').disabled = busy || !cart.length;
-    $('addBtn').disabled = busy;
-  }
-
-  function changed() {
-    entryId = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-    store.set('stallCart', JSON.stringify({ id: entryId, cart: cart }));
-    render();
-  }
-
-  $('name').onfocus = showDropdown;
-  $('name').oninput = () => {
-    selected = null;
-    $('head').value = $('mrp').value = $('amount').value = '';
-    showDropdown();
-  };
-  $('qty').oninput = fillAmount;
-
-  function step(n) {
-    $('qty').value = Math.max(1, (Number($('qty').value) || 0) + n);
-    fillAmount();
-  }
-  $('minus').onclick = () => step(-1);
-  $('plus').onclick = () => step(1);
-
-  $('addBtn').onclick = () => {
-    const qty = Number($('qty').value);
-    if (!selected) return message('Select an item from the list', false);
-    if (!(qty > 0)) return message('Enter qty', false);
-    if ($('amount').value === '' || Number($('amount').value) < 0) return message('Enter amount', false);
-    cart.push({ name: selected.name, head: selected.head, mrp: selected.mrp, qty: qty, amount: Number($('amount').value) });
-    clearForm();
-    changed();
-  };
-
-  $('submitBtn').onclick = () => {
-    if ($('name').value.trim()) return message('Tap "+ Add Item" first, or clear the item name', false);
-    busy = true;
-    render();
-    $('submitBtn').textContent = 'Saving...';
-    const done = () => { busy = false; $('submitBtn').textContent = 'Submit Sale'; render(); };
-    google.script.run
-      .withSuccessHandler(t => { cart = []; changed(); done(); showToday(t); message('Sale saved', true); })
-      .withFailureHandler(e => { done(); message('Not saved: ' + e.message, false); })
-      .saveSale(pin, entryId, cart);
-  };
-
-  try {
-    const saved = JSON.parse(store.get('stallCart'));
-    if (saved) { cart = saved.cart; entryId = saved.id; }
-  } catch (e) {}
-  render();
-  load();
+/* ===== START ===== */
+(function(){var e=$('sp');function d(){if(e.className)return;e.className='out';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},700);}e.addEventListener('click',d);setTimeout(d,1800);})();
+if(!API_URL){warn('Setup needed: the Sheet link (API_URL) is not set in this page yet.');}
+renderCart();loadItems();loadToday();
+setInterval(function(){if(!document.hidden)loadToday();},60000);
 </script>
 </body>
 </html>
