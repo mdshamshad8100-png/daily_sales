@@ -209,7 +209,9 @@ function apiGet(action){
   return apiPost({act:action});
 }
 function apiPost(obj){
-  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)}).then(parse_);
+  // Give up after 40 seconds instead of spinning forever
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},40000);
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj),signal:c.signal}).then(function(r){clearTimeout(t);return parse_(r);},function(e){clearTimeout(t);if(e&&e.name==='AbortError'){e=new Error('No answer from the sheet in 40 seconds. Check the sheet: if the bill is there, it was saved.');}throw e;});
 }
 
 /* ===== ITEMS ===== */
